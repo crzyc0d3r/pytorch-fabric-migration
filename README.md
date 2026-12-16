@@ -1,4 +1,4 @@
-# pytorch-fabric-migration
+# Migrating a PyTorch loop to Lightning Fabric
 
 A minimal, runnable side-by-side of migrating a plain PyTorch training loop
 to [Lightning Fabric](https://lightning.ai/docs/fabric/stable/) — the four
@@ -27,17 +27,11 @@ Upstream project: [Lightning-AI/pytorch-lightning — Fabric](https://github.com
 
 | File | Responsibility |
 | --- | --- |
-| `model.py` | Shared MLP and synthetic regression dataloader, so the two training scripts differ only in the migration itself. |
-| `train_plain.py` | Baseline plain-PyTorch loop with manual device handling. |
-| `train_fabric.py` | The same loop after the 4-step Fabric migration (each change is marked with a comment). |
+| [`model.py`](model.py) | Shared MLP and synthetic regression dataloader, so the two training scripts differ only in the migration itself. |
+| [`train_plain.py`](train_plain.py) | Baseline plain-PyTorch loop with manual device handling. |
+| [`train_fabric.py`](train_fabric.py) | The same loop after the 4-step Fabric migration (each change is marked with a comment). |
 
-```mermaid
-flowchart LR
-    M[model.py<br/>MLP + dataloader] --> A[train_plain.py<br/>manual devices, loss.backward]
-    M --> B[train_fabric.py<br/>Fabric launch/setup, fabric.backward]
-    A -- "diff = 4 changes" --- B
-    B --> S[same loop scales to<br/>DDP / FSDP / DeepSpeed<br/>mixed precision]
-```
+![Migrating a PyTorch loop to Lightning Fabric workflow from model.py to same loop scales to](docs/architecture.svg)
 
 ## Run it
 
