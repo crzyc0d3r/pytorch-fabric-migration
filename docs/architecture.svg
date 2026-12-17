@@ -1,38 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="381" height="603" viewBox="0 0 381 603" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="642" height="735" viewBox="0 0 642 735" role="img" aria-labelledby="title description">
   <title id="title">Migrating a PyTorch loop to Lightning Fabric workflow from model.py to same loop scales to</title>
   <desc id="description">model.py MLP + dataloader → train_plain.py manual devices, loss.backward. model.py MLP + dataloader → train_fabric.py Fabric launch/setup, fabric.backward. train_plain.py manual devices, loss.backward — train_fabric.py Fabric launch/setup, fabric.backward (diff = 4 changes). train_fabric.py Fabric launch/setup, fabric.backward → same loop scales to DDP / FSDP / DeepSpeed mixed precision.</desc>
   <style>
-    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
-    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
-    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
-    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
-    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
-    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
-    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
-    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
-    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
-    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
-    @media(prefers-color-scheme:dark){
-      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
-      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
-    }
+    text { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; text-anchor: middle; fill: #f1f5fc; font-weight: 700; letter-spacing: -.3px; }
+    .hero { fill: currentColor; font-weight: 700; letter-spacing: -.6px; }
+    .detail { fill: #c0cfe2; font-weight: 400; letter-spacing: 0; }
+    .inverse { fill: #10213a; }
+    .label { fill: currentColor; font-weight: 600; letter-spacing: 0; }
+    .line,.glyph { fill: none; stroke: currentColor; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+    .return { stroke-dasharray: 8 8; }
+    .inverse.detail { fill: #213a5b; }
   </style>
-  <defs>
-    <g id="i-bars" class="glyph"><path d="M7 5v36h36M15 32v-9m11 9V9m11 23V17" stroke-width="4"/></g>
-    <g id="i-check" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m14 24 7 7 14-15"/></g>
-    <g id="i-chip" class="glyph"><rect x="9" y="9" width="30" height="30" rx="5"/><path d="M17 17h14v14H17ZM17 3v6m14-6v6m-14 30v6m14-6v6M3 17h6m-6 14h6m30-14h6m-6 14h6"/></g>
-    <g id="i-tune" class="glyph"><path d="M5 10h21m10 0h7M5 24h7m10 0h21M5 38h19m10 0h9"/><circle cx="31" cy="10" r="5"/><circle cx="17" cy="24" r="5"/><circle cx="29" cy="38" r="5"/></g>
-  </defs>
-  <rect x="1" y="1" width="379" height="601" rx="22" class="page"/>
-  <g transform="translate(26 26)">
-    <g class="gray"><path d="M169.53,76.26 C162.45,87.05 154.52,99.12 146.76,110.95" class="edge-bg"/><path d="M169.53,76.26 C162.45,87.05 154.52,99.12 146.76,110.95" class="edge"/><polygon class="arrow" points="149.91,112.72 141.24,119.35 143.88,108.76"/></g>
-    <g class="gray"><path d="M216.27,76.48 C242.27,125.35 278.32,212.88 250,283 248.49,286.75 246.67,290.41 244.62,293.97" class="edge-bg"/><path d="M216.27,76.48 C242.27,125.35 278.32,212.88 250,283 248.49,286.75 246.67,290.41 244.62,293.97" class="edge"/><polygon class="arrow" points="247.74,295.79 239.04,302.38 241.73,291.8"/></g>
-    <g class="gray"><path d="M89.45,222.24 C85.21,241.9 84.1,264.31 93,283 96.89,291.18 102.23,298.72 108.36,305.6" class="edge-bg"/><path d="M89.45,222.24 C85.21,241.9 84.1,264.31 93,283 96.89,291.18 102.23,298.72 108.36,305.6" class="edge"/></g>
-    <g class="gray"><path d="M181,405.25 C181,415.69 181,426.86 181,437.74" class="edge-bg"/><path d="M181,405.25 C181,415.69 181,426.86 181,437.74" class="edge"/><polygon class="arrow" points="184.6,437.56 181,447.86 177.39,437.56"/></g>
-    <g class="ink"><rect class="node" x="78" y="0" width="232" height="76" rx="14"/><circle class="well" cx="109" cy="38" r="20"/><use xlink:href="#i-chip" transform="translate(95.8,24.8) scale(.55)"/><text x="215" y="32.5" class="main">model.py</text><text x="215" y="55.5" class="sub">MLP + dataloader</text></g>
-    <g class="green"><rect class="node" x="0" y="123" width="214" height="99" rx="14"/><circle class="well" cx="31" cy="172.5" r="20"/><use xlink:href="#i-bars" transform="translate(17.8,159.3) scale(.55)"/><text x="128" y="155.5" class="main">train_plain.py</text><text x="128" y="178.5" class="sub">manual devices,</text><text x="128" y="201.5" class="sub">loss.backward</text></g>
-    <g class="violet"><rect class="node" x="55" y="306" width="252" height="99" rx="14"/><circle class="well" cx="86" cy="355.5" r="20"/><use xlink:href="#i-tune" transform="translate(72.8,342.3) scale(.55)"/><text x="202" y="338.5" class="main">train_fabric.py</text><text x="202" y="361.5" class="sub">Fabric launch/setup,</text><text x="202" y="384.5" class="sub">fabric.backward</text></g>
-    <g class="ink"><rect class="node" x="33" y="452" width="296" height="99" rx="14"/><circle class="well" cx="64" cy="501.5" r="20"/><use xlink:href="#i-check" transform="translate(50.8,488.3) scale(.55)"/><text x="202" y="484.5" class="main">same loop scales to</text><text x="202" y="507.5" class="sub">DDP / FSDP / DeepSpeed</text><text x="202" y="530.5" class="sub">mixed precision</text></g>
-    <g class="gray"><rect class="pill" x="97" y="249" width="147" height="30" rx="10"/><text x="170.5" y="269.6" class="badge">diff = 4 changes</text></g>
+  <rect x="1" y="1" width="640" height="733" rx="24" fill="#101b2a" stroke="#304157" stroke-width="2"/>
+    <g transform="translate(31 29)">
+  <g color="#57e0cb"><path d="M298.37,83.12V88.03Q298.37,102.03 284.37,102.03H272.3Q258.3,102.03 258.3,116.03V120.94" stroke="#101b2a" stroke-width="6.5" fill="none"/><path class="line" d="M298.37,83.12V88.03Q298.37,102.03 284.37,102.03H272.3Q258.3,102.03 258.3,116.03V120.94"/><polygon points="251.9,119.44 258.3,131.44 264.7,119.44" fill="currentColor" stroke="currentColor" stroke-width=".7" stroke-linejoin="round"/></g>
+  <g color="#57e0cb"><path d="M380.64,83.36 C426.4,136.63 489.84,232.04 440,308.47 437.34,312.56 434.14,316.55 430.53,320.43" stroke="#101b2a" stroke-width="6.5" fill="none"/><path class="line" d="M380.64,83.36 C426.4,136.63 489.84,232.04 440,308.47 437.34,312.56 434.14,316.55 430.53,320.43"/><polygon points="436.02,322.41 420.71,329.59 425.44,318.06" fill="currentColor" stroke="currentColor" stroke-width=".7" stroke-linejoin="round"/></g>
+  <g color="#57e0cb"><path d="M157.43,242.24 C149.97,263.67 148.02,288.1 163.68,308.47 170.53,317.39 179.92,325.6 190.71,333.1" stroke="#101b2a" stroke-width="6.5" fill="none"/><path class="line" d="M157.43,242.24 C149.97,263.67 148.02,288.1 163.68,308.47 170.53,317.39 179.92,325.6 190.71,333.1"/></g>
+  <g color="#57e0cb"><path d="M318.56,517.72 C318.56,529.1 318.56,541.28 318.56,553.14" stroke="#101b2a" stroke-width="6.5" fill="none"/><path class="line" d="M318.56,517.72 C318.56,529.1 318.56,541.28 318.56,553.14"/><polygon points="324.9,552.94 318.56,564.17 312.21,552.94" fill="currentColor" stroke="currentColor" stroke-width=".7" stroke-linejoin="round"/></g>
+  <g color="#dae8fa"><rect x="137.28" y="0" width="408.32" height="82.84" rx="41.42" fill="#dae8fa" stroke="#dae8fa" stroke-width="1.7"/><g transform="translate(155.78 25.92) scale(0.775)" stroke="#12b69e" fill="none" stroke-linecap="round" stroke-width="3.7"><path d="M3 16v8m7-15v22m7-27v32m7-23v14m7-20v26m7-18v10"/></g><text x="360.44" y="36.76" class="inverse" font-size="23">model.py</text><text x="360.44" y="61.77" class="inverse detail" font-size="20">MLP + dataloader</text></g>
+  <g color="#57e0cb"><rect x="0" y="134.07" width="376.64" height="107.91" rx="15" fill="#103633" stroke="#347d74" stroke-width="1.7"/><text x="188.32" y="183.54" class="main" font-size="22">train_plain.py</text><text x="188.32" y="207.55" class="detail" font-size="19">manual devices, loss.backward</text></g>
+  <g color="#57e0cb"><text x="318.56" y="378.82" class="hero" font-size="26">train_fabric.py</text><text x="318.56" y="406.83" class="detail" font-size="23">Fabric launch/setup, fabric.backward</text><g transform="translate(207.56 437.45) scale(0.9250)" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 6V71H228" stroke-opacity=".45"/><path d="M15 64Q62 64 84 44T137 28Q165 31 189 15L221 9" stroke-width="3"/><path d="M15 64H217M15 36H217M15 9H217" stroke-opacity=".26" stroke-dasharray="4 7"/><circle cx="84" cy="44" r="5" fill="#101b2a"/><circle cx="137" cy="28" r="5" fill="#101b2a"/><circle cx="189" cy="15" r="5" fill="#101b2a"/><circle cx="221" cy="9" r="5" fill="currentColor" stroke="none"/></g></g></g>
+  <g color="#dae8fa"><rect x="58.08" y="568.68" width="520.96" height="107.91" rx="53.95" fill="#dae8fa" stroke="#dae8fa" stroke-width="1.7"/><text x="318.56" y="605.73" class="inverse" font-size="23">same loop scales to</text><text x="318.56" y="630.74" class="inverse detail" font-size="20">DDP / FSDP / DeepSpeed</text><text x="318.56" y="655.24" class="inverse detail" font-size="20">mixed precision</text></g>
+  <g color="#57e0cb"><rect x="170.72" y="271.41" width="258.72" height="32.7" rx="8" fill="#101b2a"/><text x="300.08" y="293.76" class="label" font-size="17.5">diff = 4 changes</text></g>
   </g>
 </svg>
